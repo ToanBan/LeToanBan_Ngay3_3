@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Product Dashboard</title>
+    <meta name="referrer" content="no-referrer" />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+
+  <body class="bg-light">
+    <div class="container mt-5">
+      <div class="card shadow dashboard-card">
+        <div class="card-header bg-dark text-white">
+          <h4 class="mb-0">Product Dashboard</h4>
+        </div>
+
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <input
+                type="text"
+                id="searchInput"
+                class="form-control"
+                placeholder="Search by title..."
+              />
+            </div>
+
+            <div class="col-md-3">
+              <select id="limitSelect" class="form-select">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+              <thead class="table-dark">
+                <tr>
+                  <th>ID</th>
+                  <th class="sortable">Title</th>
+                  <th class="sortable">Price</th>
+                  <th>Category</th>
+                  <th>Image</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <nav>
+            <ul class="pagination justify-content-center" id="pagination"></ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_URL = "https://api.escuelajs.co/api/v1/products";
+
+      let products = [];
+      let filteredProducts = [];
+
+      let currentPage = 1;
+      let limit = 10;
+
+      let currentSortField = null;
+      let sortDirection = "asc";
+
+      async function fetchProducts() {
+        try {
+          const response = await fetch(API_URL);
+          const data = await response.json();
+
+          products = data;
+          filteredProducts = [...products];
+
+          render();
+        } catch (error) {
+          console.error("Error fetching products:", error);
+        }
+      }
+
+      function render() {
+        const tableBody = document.getElementById("tableBody");
+
+        const start = (currentPage - 1) * limit;
+        const end = start + limit;
+        const pageData = filteredProducts.slice(start, end);
+
+        tableBody.innerHTML = "";
+
+        pageData.forEach((product) => {
+          const row = document.createElement("tr");
+          row.classList.add("hover-row");
+
+          row.innerHTML = `
+            <td>${product.id}</td>
+            <td>
+                ${product.title}
+                <div class="description-tooltip">
+                    ${product.description}
+                </div>
+            </td>
+            <td>$${product.price}</td>
+            <td>${product.category?.name || ""}</td>
+            <td>
+                <img src="${product.images[0]}" alt="product" class="product-img"/>
+            </td>
+        `;
+
+          tableBody.appendChild(row);
+        });
+
+        renderPagination();
+      }
+
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", function (e) {
+          const keyword = e.target.value.toLowerCase();
+
+          filteredProducts = products.filter((product) =>
+            product.title.toLowerCase().includes(keyword),
+          );
+
+          currentPage = 1;
+          render();
+        });
+
+      document
+        .getElementById("limitSelect")
+        .addEventListener("change", function (e) {
+          limit = parseInt(e.target.value);
+          currentPage = 1;
+          render();
+        });
+
+      function sortData(field) {
+        if (currentSortField === field) {
+          sortDirection = sortDirection === "asc" ? "desc" : "asc";
+        } else {
+          currentSortField = field;
+          sortDirection = "asc";
+        }
+
+        filteredProducts.sort((a, b) => {
+          if (typeof a[field] === "string") {
+            return sortDirection === "asc"
+              ? a[field].localeCompare(b[field])
+              : b[field].localeCompare(a[field]);
+          } else {
+            return sortDirection === "asc"
+              ? a[field] - b[field]
+              : b[field] - a[field];
+          }
+        });
+
+        render();
+      }
+
+      function renderPagination() {
+        const pagination = document.getElementById("pagination");
+        const totalPages = Math.ceil(filteredProducts.length / limit);
+
+        pagination.innerHTML = "";
+
+        for (let i = 1; i <= totalPages; i++) {
+          const li = document.createElement("li");
+          li.className = `page-item ${i === currentPage ? "active" : ""}`;
+
+          const button = document.createElement("button");
+          button.className = "page-link";
+          button.innerText = i;
+
+          button.addEventListener("click", () => {
+            currentPage = i;
+            render();
+          });
+
+          li.appendChild(button);
+          pagination.appendChild(li);
+        }
+      }
+
+      document.querySelectorAll("th.sortable").forEach((th) => {
+        th.addEventListener("click", () => {
+          const field = th.innerText.toLowerCase().includes("price")
+            ? "price"
+            : "title";
+          sortData(field);
+        });
+      });
+
+      fetchProducts();
+    </script>
+  </body>
+</html>

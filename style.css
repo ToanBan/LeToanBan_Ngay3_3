@@ -1,0 +1,69 @@
+/* ===== Dashboard Layout ===== */
+.dashboard-card {
+  border-radius: 12px;
+}
+
+/* ===== Sortable Column ===== */
+th.sortable {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+th.sortable:hover {
+  background-color: #343a40;
+  color: #fff;
+}
+
+/* ===== Hover Description ===== */
+.hover-row {
+  position: relative;
+}
+
+.description-tooltip {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 350px;
+  padding: 12px;
+  background-color: #212529;
+  color: #ffffff;
+  font-size: 14px;
+  border-radius: 8px;
+  z-index: 1000;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.hover-row:hover .description-tooltip {
+  display: block;
+}
+
+/* ===== FIX IMAGE SIZE ===== */
+.product-img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+  transition: transform 0.2s ease;
+}
+
+.product-img:hover {
+  transform: scale(1.1);
+}
+
+/* ===== Pagination Styling ===== */
+.pagination .page-link {
+  transition: all 0.2s ease;
+}
+
+.pagination .page-link:hover {
+  transform: translateY(-2px);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .description-tooltip {
+    width: 250px;
+    font-size: 13px;
+  }
+}
